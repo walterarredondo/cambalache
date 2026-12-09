@@ -17,3 +17,4 @@ Aquí viven los módulos desarrollados de forma aislada como PoCs. Cada módulo 
 
 - Para iniciar una PoC: usa el skill local [nuevo-poc](./.agents/skills/nuevo-poc/SKILL.md).
 - Para integrar una PoC aprobada: usa el skill local [integrar-poc](./.agents/skills/integrar-poc/SKILL.md).
+- [LAB-UI-FLUJO-TRATO](./ui/flujo-trato/README.md) (`verificado`) — Interfaz web en TypeScript con lenguaje humano, decisión binaria del Verificador y destrucción `delete(self)`.
