@@ -1,0 +1,171 @@
+# Despliegue de Cambalache con un solo comando (`SRV-DEPLOY-001`).
+# Usa el asistente:   ./deploy/cambalache.sh demo        (todo en uno con red de prueba)
+# o directamente:     docker compose -f deploy/docker-compose.yml up -d --build
+# La configuración vive en deploy/.env (plantilla: deploy/.env.example).
+#
+# Perfiles:
+#   local -> red de prueba propia (Anvil) + despliegue automático del contrato
+#   tls   -> Caddy con HTTPS automático para tu dominio
+
+name: cambalache
+
+x-build: &build
+  context: ..
+  dockerfile: deploy/Dockerfile
+
+services:
+  cambalache-server:
+    build: { <<: *build, target: server }
+    image: cambalache-server:v1
+    restart: unless-stopped
+    depends_on:
+      docker-socket-proxy: { condition: service_started }
+      ahb-node-image: { condition: service_completed_successfully }
+      htlc-deployer: { condition: service_completed_successfully, required: false }
+    ports:
+      - "${SERVER_PUBLISH:-8080}:8080"
+    environment:
+      APP_NAME: "${APP_NAME:-Cambalache}"
+      APP_ORIGIN: "${APP_ORIGIN:-http://localhost:8080}"
+      SIWE_DOMAIN: "${SIWE_DOMAIN:-localhost:8080}"
+      BIND_ADDR: "0.0.0.0:8080"
+      DATABASE_URL: "sqlite:///data/cambalache.db?mode=rwc"
+      RETENTION_MODE: "${RETENTION_MODE:-ephemeral}"
+      SESSION_TTL_SECS: "${SESSION_TTL_SECS:-86400}"
+      ALLOWED_WALLETS: "${ALLOWED_WALLETS:-}"
+      EVM_CHAIN_ID: "${EVM_CHAIN_ID:-31337}"
+      EVM_CHAIN_NAME: "${EVM_CHAIN_NAME:-Red de prueba}"
+      EVM_RPC_URL: "${EVM_RPC_URL:-http://anvil:8545}"
+      EVM_RPC_PUBLIC_URL: "${EVM_RPC_PUBLIC_URL:-http://localhost:8545}"
+      EXPLORER_URL: "${EXPLORER_URL:-}"
+      HTLC_CONTRACT_ADDRESS: "${HTLC_CONTRACT_ADDRESS:-0x5FbDB2315678afecb367f032d93F642f64180aa3}"
+      SUPPORTED_TOKENS_JSON: "${SUPPORTED_TOKENS_JSON:-[]}"
+      WALLETCONNECT_PROJECT_ID: "${WALLETCONNECT_PROJECT_ID:-}"
+      CAMBALACHE_DEV_WALLETS: "${CAMBALACHE_DEV_WALLETS:-false}"
+      MIN_TIMELOCK_SECS: "${MIN_TIMELOCK_SECS:-180}"
+      SAFETY_MARGIN_SECS: "${SAFETY_MARGIN_SECS:-60}"
+      GUARANTEE_EXTRA_SECS: "${GUARANTEE_EXTRA_SECS:-120}"
+      # Nodos temporales: un contenedor por nodo, creados y destruidos por trato.
+      AHB_DRIVER: docker
+      AHB_NODE_IMAGE: cambalache-ahb-node:v1
+      AHB_DOCKER_NODE_ACCESS: network
+      AHB_DOCKER_EXTRA_NETWORK: cambalache-net
+      AHB_DOCKER_RPC_URL: "${EVM_RPC_URL:-http://anvil:8545}"
+      AHB_DOCKER_CALLBACK_URL: "http://cambalache-server:8080/api/v1/internal/ahb-events"
+      AHB_CALLBACK_BASE_URL: "http://cambalache-server:8080"
+      DOCKER_HOST: "http://docker-socket-proxy:2375"
+      STATIC_UI_DIR: /app/ui
+    volumes:
+      - cambalache-data:/data
+    networks: [cambalache-net]
+
+  # Imagen del nodo temporal: solo se compila; el servidor crea los contenedores.
+  ahb-node-image:
+    build: { <<: *build, target: ahb-node }
+    image: cambalache-ahb-node:v1
+    entrypoint: ["/bin/true"]
+    restart: "no"
+    network_mode: none
+
+  # El servidor solo accede a Docker a través de este proxy de permisos mínimos.
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:0.3
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/run, /tmp]
+    environment:
+      CONTAINERS: "1"
+      NETWORKS: "1"
+      POST: "1"
+      ALLOW_START: "1"
+      ALLOW_STOP: "1"
+      ALLOW_RESTARTS: "0"
+      INFO: "1"
+      PING: "1"
+      VERSION: "1"
+      AUTH: "0"
+      BUILD: "0"
+      COMMIT: "0"
+      CONFIGS: "0"
+      DISTRIBUTION: "0"
+      EXEC: "0"
+      IMAGES: "0"
+      SECRETS: "0"
+      SERVICES: "0"
+      SWARM: "0"
+      SYSTEM: "0"
+      TASKS: "0"
+      VOLUMES: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [cambalache-net]
+
+  # ── Perfil local: red de prueba propia (sin valor real) ──
+  anvil:
+    profiles: ["local"]
+    image: ghcr.io/foundry-rs/foundry:latest
+    user: root
+    restart: unless-stopped
+    entrypoint: ["anvil"]
+    command:
+      - --host=0.0.0.0
+      - --chain-id=31337
+      - --block-time=1
+      - --state=/state/anvil.json
+      - --state-interval=10
+    ports:
+      - "${ANVIL_PUBLISH:-8545}:8545"
+    volumes:
+      - anvil-state:/state
+    networks: [cambalache-net]
+
+  # Despliega el contrato una sola vez; si ya existe, no hace nada.
+  htlc-deployer:
+    profiles: ["local"]
+    image: ghcr.io/foundry-rs/foundry:latest
+    user: root
+    depends_on: [anvil]
+    restart: "no"
+    volumes:
+      - ../contracts/evm:/contracts-src:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        RPC=http://anvil:8545
+        HTLC=0x5FbDB2315678afecb367f032d93F642f64180aa3
+        until cast block-number --rpc-url $$RPC >/dev/null 2>&1; do sleep 1; done
+        if [ "$$(cast code $$HTLC --rpc-url $$RPC)" != "0x" ]; then
+          echo "Contrato ya desplegado en $$HTLC"; exit 0
+        fi
+        rm -rf /tmp/c && mkdir -p /tmp/c
+        cp -r /contracts-src/contracts /contracts-src/script /contracts-src/foundry.toml /tmp/c/
+        cd /tmp/c
+        forge script script/Deploy.s.sol:DeployScript --rpc-url $$RPC --broadcast \
+          --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+    networks: [cambalache-net]
+
+  # ── Perfil tls: HTTPS automático ──
+  caddy:
+    profiles: ["tls"]
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on: [cambalache-server]
+    ports: ["80:80", "443:443"]
+    environment:
+      CAMBALACHE_DOMAIN: "${CAMBALACHE_DOMAIN:-localhost}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [cambalache-net]
+
+networks:
+  cambalache-net:
+    name: cambalache-net
+
+volumes:
+  cambalache-data:
+  anvil-state:
+  caddy-data:
+  caddy-config:

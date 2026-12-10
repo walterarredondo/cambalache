@@ -1,0 +1,24 @@
+# HTTPS automático para Cambalache (perfil `tls`). El dominio viene de CAMBALACHE_DOMAIN.
+{$CAMBALACHE_DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Solo en modo demo (perfil local): acceso del navegador a la red de prueba.
+	handle_path /rpc* {
+		reverse_proxy anvil:8545
+	}
+
+	# Actualizaciones en vivo del trato sin búfer intermedio.
+	@sse path /api/v1/deals/*/events
+	reverse_proxy @sse cambalache-server:8080 {
+		flush_interval -1
+	}
+
+	reverse_proxy cambalache-server:8080
+}

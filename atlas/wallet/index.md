@@ -13,11 +13,14 @@ PoC aislada `LAB-WALLET-TANGEM-CONNECTOR` implementada y auditada en estado `act
 |---|---|---|
 | [law/wallet/](../../law/wallet/index.md) | Activo | Reglas `WALL-TANGEM-001`..`004`, `WALL-ADAPT-001`..`002` |
 | [lab/wallet/tangem-connector/](../../lab/wallet/tangem-connector/README.md) | `activo` | Librería `WalletAdapter` (`TangemWalletConnectAdapter`, `InjectedEip1193Adapter`, `DevAnvilAdapter`) + harness manual QR/NFC |
+| [lab/wallet/tangem-mcp/](../../lab/wallet/tangem-mcp/README.md) | `borrador` | Integración Tangem vía MCP oficial (pendiente inventario de herramientas con cuenta Tangem) |
 | `packages/cambalache-wallet/` | Pendiente | Destino integrado tras completar verificación física y aprobación del usuario (`CAMB-LAB-005`) |
 
 ## PoCs en `lab/`
 
 - [LAB-WALLET-TANGEM-CONNECTOR](../../lab/wallet/tangem-connector/README.md) (`activo`) — Conector Tangem Wallet (WalletConnect v2 + NFC) y adaptadores sin custodia; resultados automatizados y checklist físico en [pruebas-manuales.md](../../lab/wallet/tangem-connector/evidencia/pruebas-manuales.md).
+
+- [LAB-WALLET-TANGEM-MCP](../../lab/wallet/tangem-mcp/README.md) (`borrador`) — Firma con Tangem mediante el servidor MCP oficial; reemplazaría el flujo WalletConnect (ver `INBOX-WALLET-20261209-01`).
 
 ## Archivos operativos del módulo
 

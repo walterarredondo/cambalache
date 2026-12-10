@@ -1,7 +1,7 @@
 # LAB-UI-WEB-APP — Interfaz web en lenguaje humano y recuperación autónoma sin servidor
 
 - **ID:** `LAB-UI-WEB-APP`
-- **Estado:** `verificado`
+- **Estado:** `integrado`
 - **Ley:** `CAMB-PRIN-001, CAMB-PRIN-003, CAMB-PRIN-004, CAMB-PRIN-005, CAMB-PRIN-006, CAMB-PRIN-007, CAMB-PRIN-008, UI-LANG-001, UI-LANG-002, UI-FLOW-001, UI-FLOW-002, UI-FLOW-003, UI-REC-001, UI-REC-002`
 - **Destino:** `apps/web/`
 
@@ -52,3 +52,4 @@ Validar de forma aislada la interfaz web TypeScript (`React 19` + `Vite`) de **C
 ## Notas de estado
 
 - `2026-12-09`: PoC aislada creada en `lab/ui/web-app/` y promovida a `verificado` tras pasar `tsc --noEmit` (0 errores), `vitest run` (6 archivos, 14/14 pruebas en verde incluyendo `UI-LANG-001`, `UI-LANG-002`, `UI-FLOW-001`, `UI-FLOW-002`, `UI-FLOW-003`, `UI-REC-001` y `UI-REC-002`), `vite build`, verificación HTTP del bundle servido sobre las 6 rutas y `./scripts/check-repo.sh`.
+- `2026-12-09`: `integrado` a pedido del usuario («integrar en una aplicación funcional»). Destino: `apps/web/` (interfaz rediseñada). Pruebas posintegración: 14/14 Vitest (incluye `UI-LANG-001`/`002`, `UI-FLOW-001`..`003`, `UI-REC-001`/`002`) y flujo E2E real en navegador con 3 personas (aprobación y rechazo/reembolso). Carpeta congelada (`CAMB-LAB-006`).

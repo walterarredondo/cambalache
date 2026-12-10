@@ -1,7 +1,7 @@
 # LAB-SERVER-SELFHOST-API — Servidor Cambalache autoalojado (`Axum` + `SQLite`)
 
 - **ID:** `LAB-SERVER-SELFHOST-API`
-- **Estado:** `verificado`
+- **Estado:** `integrado`
 - **Ley:** `CAMB-PRIN-001, CAMB-PRIN-004, CAMB-PRIN-005, CAMB-PRIN-006, CAMB-PRIN-007, SRV-AUTH-001, SRV-AUTH-002, SRV-DEAL-001, SRV-DEAL-002, SRV-DEAL-003, SRV-DEPLOY-001, SRV-DEPLOY-002`
 - **Destino:** `crates/cambalache-server/` y `deploy/`
 
@@ -69,3 +69,4 @@ Desde `lab/server/selfhost-api/`:
 
 - `2026-12-09`: creada estructura inicial de la PoC `LAB-SERVER-SELFHOST-API` en estado `activo`.
 - `2026-12-09`: promovido a estado `verificado` tras aprobar `cargo clippy --all-targets -- -D warnings` (0 advertencias), `cargo test` (11/11 pruebas en verde con clústeres **AHB** reales de 3 procesos), `server-demo` en modos `ephemeral` y `minimal` (0 fugas en escaneo binario de SQLite y purga confirmada), validación `docker compose config` para perfiles `local` y `tls`, y `./scripts/check-repo.sh` (`evidencia/pruebas-manuales.md`).
+- `2026-12-09`: `integrado` a pedido del usuario («integrar en una aplicación funcional»). Destino: `crates/cambalache-server/` y `deploy/`. Pruebas posintegración: pruebas de integración del servidor, flujo completo real en navegador y despliegue Docker Compose (`deploy/cambalache.sh demo`). Carpeta congelada (`CAMB-LAB-006`).

@@ -81,4 +81,6 @@ La interfaz muestra mensajes humanos de negocio («Esperando al mecánico») y n
 - **Estado:** `vigente`
 - **Desde:** `2026-12-09`
 
-Prometer y documentar únicamente lo construido y verificable. En particular: la capa de MPC con SHA-256 es resistente a ataques cuánticos, mientras que las firmas nativas de Solana y Ethereum no lo son. Explicar este límite con claridad da credibilidad ante revisores y jueces técnicos.
+- **Enmendado:** `2026-12-09` (por indicación del usuario: el sitio no hace promesas de resistencia cuántica)
+
+Prometer y documentar únicamente lo construido y verificable. El sitio y los materiales para personas usuarias NO DEBEN afirmar resistencia a ataques cuánticos: las firmas de las billeteras soportadas (incluida Tangem) no la ofrecen hoy, y prometerla generaría expectativas que el producto no puede cumplir. Lo que aún no está construido se presenta explícitamente como *en desarrollo* (WIP), nunca como capacidad actual. Explicar estos límites con claridad da credibilidad ante revisores y jueces técnicos.

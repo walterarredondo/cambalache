@@ -21,6 +21,8 @@ Las vistas principales (`/ingresar`, `/`, `/tratos/nuevo`, `/tratos/:id`, `/trat
 - **Estado:** `vigente`
 - **Desde:** `2026-12-09`
 
-La sala del trato incluye un acordeón colapsado (cerrado por defecto) titulado *"Detalles técnicos y honestidad técnica"* que muestra estado del **MPC de SHA-256** (post-cuántico) frente a firmas EVM/Tangem (no post-cuánticas), enlaces de transacción e IDs de contenedores destruidos.
+- **Enmendado:** `2026-12-09` (por indicación del usuario: sin promesas post-cuánticas; solo lo realizable, el resto como WIP)
+
+La sala del trato incluye un acordeón colapsado (cerrado por defecto) titulado *"Detalles técnicos y honestidad técnica"* con dos apartados: **"Funciona hoy"**, que describe solo capacidades construidas y verificadas (estado de la verificación privada, comprobantes de transacción e IDs de contenedores destruidos), y **"En desarrollo (WIP)"**, que lista las especificaciones del artículo de referencia aún no implementadas. El acordeón NO DEBE afirmar resistencia a ataques cuánticos.
 
 **Razón:** Satisface `CAMB-PRIN-008` ante revisores técnicos sin contaminar la experiencia cotidiana (`CAMB-PRIN-007`).

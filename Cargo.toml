@@ -1,0 +1,35 @@
+# Workspace Rust integrado de Cambalache (`CAMB-BUILD-001`).
+# Integrado desde lab/ (`CAMB-LAB-005`): mpc, contracts (lector Rust), ahb y server.
+[workspace]
+resolver = "2"
+exclude = ["lab"]
+members = [
+    "crates/cambalache-mpc",
+    "crates/cambalache-htlc",
+    "crates/cambalache-ahb-node",
+    "crates/cambalache-ahb-orchestrator",
+    "crates/cambalache-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+# Optimizar primitivas criptográficas puras también en builds `dev`/`test`
+# para que las rondas firmadas Ed25519 del MPC de SHA-256 ejecuten en segundos.
+[profile.dev.package.curve25519-dalek]
+opt-level = 2
+
+[profile.dev.package.ed25519-dalek]
+opt-level = 2
+
+[profile.dev.package.sha2]
+opt-level = 2
+
+[profile.dev.package.k256]
+opt-level = 2
+
+[profile.release]
+codegen-units = 4
+lto = "thin"

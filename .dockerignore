@@ -1,0 +1,18 @@
+# Contexto de compilación de deploy/Dockerfile: solo lo necesario.
+**/node_modules
+**/target
+**/dist
+**/out
+**/cache
+**/broadcast
+**/*.db*
+**/.env
+**/.env.*
+!**/.env.example
+.git
+docs
+atlas
+law
+lab
+!lab/wallet/tangem-connector/package.json
+!lab/wallet/tangem-connector/src

@@ -1,7 +1,7 @@
 # LAB-AHB-EPHEMERAL-CLUSTER — Clúster efímero AHB de 3 nodos, Verificador EIP-712 y `delete(self)`
 
 - **ID:** `LAB-AHB-EPHEMERAL-CLUSTER`
-- **Estado:** `verificado`
+- **Estado:** `integrado`
 - **Ley:** `CAMB-PRIN-002, CAMB-PRIN-004, CAMB-PRIN-005, CAMB-PRIN-006, AHB-LIFE-001, AHB-LIFE-002, AHB-LIFE-003, AHB-VERIF-001, AHB-VERIF-002, AHB-DEL-001, AHB-DEL-002`
 - **Destino:** `crates/cambalache-ahb-node/` y `crates/cambalache-ahb-orchestrator/`
 
@@ -121,3 +121,4 @@ Desde la raíz del repositorio (con `nix develop .#rust` y Docker en el host):
 
 - `2026-12-09`: creada implementación aislada de `cambalache-ahb`, `cambalache-ahb-node`, `ahb-demo` y `Dockerfile.ahb-node` en estado `activo`.
 - `2026-12-09`: promovido a estado `verificado` tras aprobar 14/14 pruebas automatizadas (`cargo test`), `cargo clippy --all-targets -- -D warnings` (0 advertencias), paridad criptográfica cruzada E2EE (`Node.js` OpenSSL) y EIP-712 (`viem`), y ejecución manual real en Docker (`cambalache-ahb-node:lab`, 14.6 MB) contra `anvil` con `delete(self)` verificado en vivo (`evidencia/pruebas-manuales.md`).
+- `2026-12-09`: `integrado` a pedido del usuario («integrar en una aplicación funcional»). Destino: `crates/cambalache-ahb-node/` y `crates/cambalache-ahb-orchestrator/` (crate dividido en nodo y orquestador). Pruebas posintegración: pruebas del workspace (ciclo de vida del clúster en serie) y salas temporales reales creadas y destruidas en el flujo completo. Carpeta congelada (`CAMB-LAB-006`).

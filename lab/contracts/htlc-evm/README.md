@@ -1,7 +1,7 @@
 # LAB-CONTRACTS-HTLC-EVM — Contrato HTLC inmutable en EVM y adaptador de lectura Rust
 
 - **ID:** `LAB-CONTRACTS-HTLC-EVM`
-- **Estado:** `verificado`
+- **Estado:** `integrado`
 - **Ley:** `CAMB-PRIN-001`, `CAMB-PRIN-002`, `CAMB-PRIN-003`, `CAMB-PRIN-004`, `CAMB-PRIN-008`, `CONT-HTLC-001`, `CONT-HTLC-002`, `CONT-HTLC-003`, `CONT-HTLC-004`, `CONT-ADAPT-001`, `CONT-ADAPT-002`
 - **Destino:** `contracts/evm/` y `crates/cambalache-htlc/`
 
@@ -72,3 +72,4 @@ El shell raíz `nix develop .#contracts` provee Rust, Foundry (`forge`, `anvil`,
 
 - `2026-12-09`: creada estructura inicial y desarrollo en estado `activo`.
 - `2026-12-09`: verificada en estado `verificado` tras aprobar 22 pruebas Foundry (18 unitarias/seguridad/privacidad + 3 fuzz + 3 invariantes con 2 048 llamadas), 9 pruebas Rust + `clippy` limpio y flujo manual completo sobre `anvil` efímero (ver [evidencia/pruebas-manuales.md](./evidencia/pruebas-manuales.md)).
+- `2026-12-09`: `integrado` a pedido del usuario («integrar en una aplicación funcional»). Destino: `contracts/evm/` y `crates/cambalache-htlc/`. Pruebas posintegración: despliegue en Anvil, depósitos, cobro y reembolso reales desde la app integrada; pruebas del crate en el workspace. Carpeta congelada (`CAMB-LAB-006`).

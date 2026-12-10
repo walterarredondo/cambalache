@@ -1,0 +1,30 @@
+[package]
+name = "cambalache-mpc"
+version = "0.1.0"
+edition = "2021"
+description = "XSS n-de-n y MPC de SHA-256 (FIPS 180-4) para Cambalache"
+license = "MIT"
+publish = false
+
+[lib]
+name = "cambalache_mpc"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mpc-demo"
+path = "src/bin/mpc-demo.rs"
+
+[dependencies]
+async-trait = "0.1"
+clap = { version = "4", features = ["derive"] }
+hex = "0.4"
+rand = "0.8"
+rand_core = "0.6.4"
+sha2 = "0.10"
+subtle = "2"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+zeroize = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+rand_chacha = "0.3"

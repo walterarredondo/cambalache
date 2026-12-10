@@ -1,7 +1,7 @@
 # LAB-MPC-SHA256-XSS-MPC — XSS $n$-de-$n$ y MPC de SHA-256
 
 - **ID:** `LAB-MPC-SHA256-XSS-MPC`
-- **Estado:** `verificado`
+- **Estado:** `integrado`
 - **Ley:** `CAMB-PRIN-002, CAMB-PRIN-008, MPC-XSS-001, MPC-SHA256-001, MPC-SHA256-002, MPC-API-001, MPC-SEC-001, MPC-SEC-002`
 - **Destino:** `crates/cambalache-mpc/`
 
@@ -83,3 +83,4 @@ Dentro del entorno `nix develop .#rust` (y desde el directorio `lab/mpc/sha256-x
 
 - `2026-12-09`: creada estructura inicial e implementación en estado `activo` (`LAB-MPC-SHA256-XSS-MPC`).
 - `2026-12-09`: promovido a estado `verificado` tras pasar `cargo test` (9/9 pruebas, incluyendo 171 evaluaciones SHA-256 MPC), `cargo clippy --all-targets -- -D warnings` (0 advertencias) y las pruebas manuales de `mpc-demo` (`verify`, `verify --tamper-party 1`, `benchmark`) registradas en [evidencia/pruebas-manuales.md](./evidencia/pruebas-manuales.md).
+- `2026-12-09`: `integrado` a pedido del usuario («integrar en una aplicación funcional»). Destino: `crates/cambalache-mpc/`. Pruebas posintegración: pruebas del crate en el workspace raíz y flujo real completo (aprobación y rechazo) en la app integrada. Carpeta congelada (`CAMB-LAB-006`).
