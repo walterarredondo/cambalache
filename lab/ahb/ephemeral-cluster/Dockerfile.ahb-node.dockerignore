@@ -1,0 +1,11 @@
+**/target
+**/node_modules
+**/dist
+**/out
+**/cache
+**/broadcast
+**/evidencia
+wallet/
+server/
+ui/
+contracts/htlc-evm/src/evm/

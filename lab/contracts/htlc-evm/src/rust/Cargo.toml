@@ -1,0 +1,29 @@
+[package]
+name = "cambalache-htlc"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Adaptador de solo lectura agnóstico de cadena para contratos HTLC de Cambalache"
+
+[dependencies]
+alloy = { version = "1", default-features = false, features = [
+    "std",
+    "contract",
+    "providers",
+    "provider-http",
+    "reqwest",
+    "rpc-types",
+    "sol-types",
+] }
+async-trait = "0.1"
+clap = { version = "4", features = ["derive"] }
+hex = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util"] }
+url = "2"
+
+[lints.rust]
+unsafe_code = "forbid"

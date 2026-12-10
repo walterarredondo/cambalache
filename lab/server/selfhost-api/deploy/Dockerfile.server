@@ -1,0 +1,49 @@
+# syntax=docker/dockerfile:1.7
+
+# Imagen reproducible del servidor autoalojado Cambalache (`SRV-DEPLOY-001`).
+# Contexto de compilación recomendado desde la raíz `lab/`:
+#   docker build -f lab/server/selfhost-api/deploy/Dockerfile.server -t cambalache-server:lab lab/
+
+FROM rust:1-alpine AS builder
+
+RUN apk add --no-cache musl-dev
+
+WORKDIR /build/lab
+
+# Copiar dependencias locales verificadas y el crate `server`
+COPY mpc/sha256-xss-mpc ./mpc/sha256-xss-mpc
+COPY contracts/htlc-evm/src/rust ./contracts/htlc-evm/src/rust
+COPY ahb/ephemeral-cluster ./ahb/ephemeral-cluster
+COPY server/selfhost-api ./server/selfhost-api
+
+WORKDIR /build/lab/server/selfhost-api
+
+RUN cargo build --release --bin cambalache-server \
+    && strip target/release/cambalache-server
+
+FROM alpine:3.22
+
+RUN apk add --no-cache ca-certificates wget \
+    && addgroup -S cambalache \
+    && adduser -S -D -H -G cambalache cambalache \
+    && mkdir -p /data /app/ui \
+    && chown -R cambalache:cambalache /data /app
+
+COPY --from=builder /build/lab/server/selfhost-api/target/release/cambalache-server /usr/local/bin/cambalache-server
+
+USER cambalache
+WORKDIR /app
+
+EXPOSE 8080
+VOLUME ["/data"]
+
+ENV BIND_ADDR=0.0.0.0:8080
+ENV DATABASE_URL=sqlite:///data/cambalache.db?mode=rwc
+ENV RETENTION_MODE=ephemeral
+ENV STATIC_UI_DIR=/app/ui
+ENV RUST_LOG=info
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
+    CMD wget -qO- http://127.0.0.1:8080/api/v1/health >/dev/null 2>&1 || exit 1
+
+ENTRYPOINT ["/usr/local/bin/cambalache-server"]

@@ -5,7 +5,7 @@ Ley correspondiente: [law/cambalache/index.md](../../law/cambalache/index.md) ·
 
 ## Resumen de estado
 
-El repositorio cuenta con su estructura base inicializada conforme a `ADR-CAMB-0001`. Aún no se han fijado módulos funcionales de código (`mpc`, `ahb`, `contracts`, `ui`, etc.); se irán definiendo e integrando desde `lab/` conforme avance el diseño del PoC/MVP.
+El repositorio cuenta con su estructura base (`ADR-CAMB-0001`) y los 6 módulos funcionales de Cambalache v1 registrados en espejo en `law/` y `atlas/` conforme a `ADR-CAMB-0002` (`mpc`, `contracts`, `wallet`, `ahb`, `server`, `ui`), listos para iniciar sus PoCs aisladas en `lab/`.
 
 ## Componentes actuales
 
@@ -24,6 +24,7 @@ _Ninguna PoC registrada todavía. Usa el skill `lab/.agents/skills/nuevo-poc/SKI
 
 ## Archivos operativos del módulo
 
+- [spec-v1-propuesta.md](./spec-v1-propuesta.md) — Propuesta detallada de especificación v1 (6 módulos en `lab/`, incluyendo módulo separado `wallet` para integración con Tangem Wallet, despliegue en servidor propio, autenticación SIWE y protocolo de trueque de bienes y servicios; pendiente de aprobación en `INBOX-CAMB-20261209-01` e `INBOX-CAMB-20261209-03`).
 - [inbox.md](./inbox.md) — Ítems abiertos de `DERIVA`, `AMBIGUEDAD`, `CONFLICTO` y `PROPUESTA`.
 - [pending.md](./pending.md) — Trabajo pendiente diferido.
 - [log.md](./log.md) — Historial de eventos e ítems cerrados.

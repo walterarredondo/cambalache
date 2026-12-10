@@ -9,7 +9,13 @@ Ley correspondiente: [law/index.md](../law/index.md).
 
 | Módulo | Atlas (estado actual) | Ley (especificación) | Estado |
 |---|---|---|---|
-| `cambalache` | [atlas/cambalache/index.md](./cambalache/index.md) | [law/cambalache/index.md](../law/cambalache/index.md) | Inicializado |
+| `cambalache` | [atlas/cambalache/index.md](./cambalache/index.md) | [law/cambalache/index.md](../law/cambalache/index.md) | Activo (`ADR-CAMB-0002` aceptado) |
+| `mpc` | [atlas/mpc/index.md](./mpc/index.md) | [law/mpc/index.md](../law/mpc/index.md) | PoC `verificado` en `lab/` |
+| `contracts` | [atlas/contracts/index.md](./contracts/index.md) | [law/contracts/index.md](../law/contracts/index.md) | PoC `verificado` en `lab/` |
+| `wallet` | [atlas/wallet/index.md](./wallet/index.md) | [law/wallet/index.md](../law/wallet/index.md) | PoC `activo` en `lab/` (pendiente prueba física Tangem) |
+| `ahb` | [atlas/ahb/index.md](./ahb/index.md) | [law/ahb/index.md](../law/ahb/index.md) | PoC `verificado` en `lab/` |
+| `server` | [atlas/server/index.md](./server/index.md) | [law/server/index.md](../law/server/index.md) | PoC `verificado` en `lab/` |
+| `ui` | [atlas/ui/index.md](./ui/index.md) | [law/ui/index.md](../law/ui/index.md) | PoC `verificado` en `lab/` |
 
 ## Navegación rápida del repositorio
 

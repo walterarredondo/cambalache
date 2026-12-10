@@ -1,0 +1,36 @@
+# syntax=docker/dockerfile:1.7
+
+# Imagen mínima y sin estado en disco para un nodo efímero AHB (`AHB-LIFE-001`, `AHB-DEL-002`).
+# Contexto de compilación: `lab/`
+# Ejemplo:
+#   docker build -f lab/ahb/ephemeral-cluster/Dockerfile.ahb-node -t cambalache-ahb-node:lab lab/
+
+FROM rust:1-alpine AS builder
+
+RUN apk add --no-cache musl-dev
+
+WORKDIR /build/lab
+
+# Copiar dependencias locales verificadas (`mpc` y `contracts/rust`) y el crate `ahb`
+COPY mpc/sha256-xss-mpc ./mpc/sha256-xss-mpc
+COPY contracts/htlc-evm/src/rust ./contracts/htlc-evm/src/rust
+COPY ahb/ephemeral-cluster ./ahb/ephemeral-cluster
+
+WORKDIR /build/lab/ahb/ephemeral-cluster
+
+# Compilar exclusivamente el binario mínimo del nodo (sin driver Docker ni CLI demo)
+RUN cargo build --release --locked --no-default-features --bin cambalache-ahb-node \
+    && strip target/release/cambalache-ahb-node
+
+FROM alpine:3.22
+
+RUN addgroup -S ahb && adduser -S -D -H -G ahb ahb
+
+COPY --from=builder /build/lab/ahb/ephemeral-cluster/target/release/cambalache-ahb-node /usr/local/bin/cambalache-ahb-node
+
+USER ahb
+EXPOSE 9100
+ENV BIND_ADDR=0.0.0.0:9100
+ENV RUST_LOG=info
+
+ENTRYPOINT ["/usr/local/bin/cambalache-ahb-node"]

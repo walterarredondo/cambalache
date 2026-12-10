@@ -22,6 +22,7 @@ Volver a [law/index.md](../index.md) · Estado actual en [atlas/cambalache/index
 ## Decisiones (ADRs)
 
 - [0001-arquitectura-base.md](./decisions/0001-arquitectura-base.md) (`ADR-CAMB-0001`) — Estructura inicial del repositorio y flujo modular.
+- [0002-especificacion-v1.md](./decisions/0002-especificacion-v1.md) (`ADR-CAMB-0002`) — Especificación v1 de Cambalache y registro de los 6 módulos base.
 
 ## Plantillas
 

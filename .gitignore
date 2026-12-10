@@ -1,4 +1,33 @@
-﻿.env
+﻿# Secretos y entorno local
+.env
+.env.local
+.env.*.local
+deploy/.env
+
+# Python
 __pycache__/
+
+# Rust
+target/
+
+# Node / TypeScript
 node_modules/
+dist/
+
+# Nix
+result
+result-*
+
+# Contratos (Foundry / Anchor)
+out/
+cache/
+broadcast/
+.anchor/
+
+# Base de datos local de desarrollo
+*.db
+*.db-wal
+*.db-shm
+
+# Material de referencia local
 docs/

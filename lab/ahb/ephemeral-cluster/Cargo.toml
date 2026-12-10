@@ -1,0 +1,95 @@
+[package]
+name = "cambalache-ahb"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "PoC aislada del módulo ahb de Cambalache: clúster efímero de 3 nodos, E2EE, MPC de SHA-256, veredicto EIP-712 y delete(self)"
+publish = false
+
+[lib]
+name = "cambalache_ahb"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cambalache-ahb-node"
+path = "src/bin/cambalache-ahb-node.rs"
+
+[[bin]]
+name = "ahb-demo"
+path = "src/bin/ahb-demo.rs"
+required-features = ["orchestrator"]
+
+[features]
+default = ["orchestrator"]
+orchestrator = ["dep:bollard", "dep:clap", "dep:futures-util"]
+
+[dependencies]
+cambalache-mpc = { path = "../../mpc/sha256-xss-mpc" }
+cambalache-htlc = { path = "../../contracts/htlc-evm/src/rust" }
+
+alloy = { version = "1", default-features = false, features = [
+    "std",
+    "contract",
+    "k256",
+    "network",
+    "providers",
+    "provider-http",
+    "reqwest",
+    "rpc-types",
+    "signers",
+    "signer-local",
+    "sol-types",
+] }
+async-trait = "0.1"
+axum = "0.8"
+bollard = { version = "0.18", default-features = false, features = ["pipe", "http"], optional = true }
+chacha20poly1305 = "0.10"
+clap = { version = "4", features = ["derive"], optional = true }
+ed25519-dalek = { version = "2", features = ["rand_core", "zeroize"] }
+futures-util = { version = "0.3", optional = true }
+hex = "0.4"
+hkdf = "0.12"
+hmac = "0.12"
+rand = "0.8"
+rand_core = { version = "0.6.4", features = ["getrandom"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "http2"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+subtle = "2"
+thiserror = "2"
+tokio = { version = "1", features = [
+    "io-util",
+    "macros",
+    "net",
+    "process",
+    "rt-multi-thread",
+    "signal",
+    "sync",
+    "time",
+] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+x25519-dalek = { version = "2", features = ["static_secrets", "zeroize"] }
+zeroize = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+rand_chacha = "0.3"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# Optimizar primitivas criptográficas puras en Rust también en builds `dev`/`test`
+# para que las 2 x 1 607 rondas firmadas Ed25519 del MPC de SHA-256 ejecuten en < 2 s.
+[profile.dev.package.curve25519-dalek]
+opt-level = 2
+
+[profile.dev.package.ed25519-dalek]
+opt-level = 2
+
+[profile.dev.package.sha2]
+opt-level = 2
+
+[profile.dev.package.k256]
+opt-level = 2
+

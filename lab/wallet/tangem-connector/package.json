@@ -1,0 +1,34 @@
+{
+  "name": "@cambalache/wallet-poc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PoC aislada del módulo wallet de Cambalache: conector sin custodia para Tangem Wallet (WalletConnect v2 + NFC), EIP-1193 y Anvil local.",
+  "exports": {
+    ".": "./src/lib/index.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@walletconnect/ethereum-provider": "^2.17.3",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "viem": "^2.23.0"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}

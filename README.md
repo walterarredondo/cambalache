@@ -1,67 +1,141 @@
 ﻿# Cambalache
 
-**Cambalache** es una prueba de concepto (PoC/MVP) de trueque privado del mundo real con liquidación atómica sin custodia, inspirada en el artículo *AHB: Post-Quantum Ad Hoc Blockchain for Private Barter (Extended Abstract)* (Avni, Buchner, Dolev y Yung, ApPLIED '25).
+**Cierra tratos del mundo real en privado, sin que nadie custodie tu dinero y sin dejar rastro al terminar.**
 
-## Principios fundamentales
+Cambalache te permite comprar un bien, contratar un servicio o intercambiar activos directamente con otra persona —por ejemplo, comprar un coche usado con la revisión de un mecánico de confianza— usando contratos sin custodia y una infraestructura temporal que se destruye al cerrarse el acuerdo.
 
-Los ocho principios normativos viven en [law/cambalache/principles.md](./law/cambalache/principles.md):
+> [Cómo funciona](#cómo-funciona) · [Ventajas](#por-qué-usar-cambalache) · [Qué puedes intercambiar](#qué-puedes-intercambiar) · [Pruébalo hoy](#cómo-probarlo-y-usarlo-hoy) · [Documentación](#documentación-y-arquitectura)
 
-1. **Cero custodia (`CAMB-PRIN-001`):** los fondos se bloquean en contratos HTLC y solo se liberan con el preimage correcto. Si los servidores desaparecen, el dinero sigue a salvo.
-2. **Todo o nada (`CAMB-PRIN-002`):** ambas partes reciben o ninguna recibe; los preimages se liberan juntos.
-3. **Siempre hay salida (`CAMB-PRIN-003`):** al vencer el plazo (timelock), cada parte recupera lo suyo; ningún escenario deja fondos atrapados.
-4. **Privado hacia afuera, transparente hacia adentro (`CAMB-PRIN-004`):** las cadenas públicas solo ven contratos bloqueados; las condiciones reales y el verificador permanecen fuera de cadena, mientras las partes ven el estado en tiempo real.
-5. **Verificación clara y binaria (`CAMB-PRIN-005`):** el verificador se identifica con su wallet y firma únicamente «aprobado» o «rechazado».
-6. **Sin rastro al terminar (`CAMB-PRIN-006`):** al cerrarse o cancelarse el trato, la infraestructura temporal se destruye en vivo (`delete(self)`).
-7. **Lenguaje humano, no criptografía (`CAMB-PRIN-007`):** la interfaz muestra mensajes cotidianos («Esperando al mecánico») en lugar de jerga criptográfica.
-8. **Honestidad técnica (`CAMB-PRIN-008`):** la capa de MPC con SHA-256 es resistente a ataques cuánticos; las firmas nativas de Solana y Ethereum no lo son.
+---
 
-## Estructura del repositorio
+## ¿Qué es Cambalache?
 
-```text
-.
-├── AGENTS.md                  # Instrucciones fundamentales raíz (CLAUDE.md -> AGENTS.md)
-├── flake.nix                  # Entornos reproducibles (default, rust, ui, contracts)
-├── .agents/skills/            # Skills transversales (.claude/skills -> ../.agents/skills)
-├── .claude/settings.json      # Pide permiso al usuario antes de editar law/ o skills
-├── law/                       # Especificaciones autoritativas por módulo (solo lectura para agentes)
-│   ├── index.md
-│   └── cambalache/            # Principios, gobernanza, layout, lab, skills, build, glosario, ADRs, plantillas
-├── atlas/                     # Mapa vivo y estado actual mantenido por agentes
-│   ├── index.md
-│   ├── .agents/skills/        # Skills anidados de atlas (sincronizar-atlas, anotar-inbox)
-│   └── cambalache/            # index.md, inbox.md, pending.md, log.md
-├── lab/                       # PoCs aislados por módulo con pruebas manuales antes de integrar
-│   ├── index.md
-│   └── .agents/skills/        # Skills anidados de lab (nuevo-poc, integrar-poc)
-├── scripts/
-│   └── check-repo.sh          # Verifica symlinks, espejo law/ <-> atlas/ y estructura de skills
-└── docs/                      # Material de referencia local (ignorado en git)
+Cuando haces un trato con alguien fuera de una plataforma centralizada, siempre aparece la misma pregunta: *¿quién entrega primero?* Si recurres a un intermediario tradicional, tienes que confiarle tu dinero, asumir comisiones y dejar un rastro permanente de tus acuerdos.
+
+**Cambalache** resuelve esto combinando contratos **HTLC** (bloqueos directos en blockchain sin administrador), un **Verificador** elegido por ambas partes para validar el mundo real y una red efímera (**AHB**) que coordina el cierre y se destruye por completo al terminar (`delete(self)`).
+
+Todo funciona detrás de una interfaz en **lenguaje humano cotidiano** —con mensajes como *«Esperando al mecánico»* en lugar de jerga técnica— y está diseñado para que cualquier persona o comunidad pueda alojar su propio servidor.
+
+---
+
+## Qué puedes intercambiar
+
+Cambalache cubre tres situaciones cotidianas con la misma protección:
+
+- **Un bien físico** (p. ej., un vehículo, equipo electrónico o artículo de colección): el comprador protege el pago y el vendedor deposita una garantía; cuando el **Verificador** confirma la entrega en buen estado, el vendedor cobra y libera su garantía al mismo tiempo.
+- **Un servicio verificable** (p. ej., desarrollo, diseño, asesoría o reparación): el pago queda protegido hasta que el **Verificador** confirma que el servicio se completó según lo acordado.
+- **Intercambio directo de activos:** dos personas bloquean sus activos y los reciben de forma simultánea («todo o nada»).
+
+En todos los casos participan únicamente tres roles:
+
+1. **Parte A y Parte B:** quienes acuerdan el trato y mantienen en todo momento el control de sus propias wallets.
+2. **Verificador:** una persona de confianza elegida por ambos (como un mecánico o inspector) identificada con su wallet, cuya única acción es firmar **«Aprobar entrega»** o **«Rechazar trato»**.
+
+---
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    A["1. Acuerdan el trato"] --> B["2. Protegen fondos en HTLC"]
+    B --> C["3. El Verificador revisa"]
+    C -->|"Aprobado"| D["4a. Ambas partes cobran juntas"]
+    C -->|"Rechazado o vence el plazo"| E["4b. Cada quien recupera el 100 %"]
+    D --> F["5. delete(self) sin rastro"]
+    E --> F
 ```
 
-## Flujo de trabajo modular
+1. **Acuerdan los términos en privado:** definen qué se intercambia, la condición clara para aprobar, el plazo límite y la wallet del **Verificador**. Ninguno de estos datos se publica en la blockchain.
+2. **Protegen los fondos sin ceder custodia:** cada parte firma desde su propia wallet (compatible con **Tangem Wallet** vía NFC/WalletConnect v2 o wallets de navegador) para bloquear los fondos en un contrato **HTLC** inmutable. Ni el servidor de Cambalache ni el **Verificador** pueden mover ese dinero. Además, puedes descargar un respaldo local del trato.
+3. **Verificación clara en el mundo real:** el **Verificador** revisa la entrega física o el servicio y firma una única decisión binaria: **Aprobar entrega** o **Rechazar trato**.
+4. **Liquidación «todo o nada» — o salida garantizada:**
+   - Si fue **aprobado**, ambas partes quedan habilitadas para cobrar simultáneamente.
+   - Si fue **rechazado**, el **Verificador** nunca responde o vence el plazo, cada parte recupera el 100 % de sus fondos directamente desde la cadena pública —incluso si el servidor de Cambalache desaparece— usando la herramienta autónoma `/recuperar`.
+5. **Sin rastro al terminar (`delete(self)`):** al cerrarse o cancelarse el trato, los nodos temporales (**AHB**) creados exclusivamente para ese acuerdo limpian su memoria y se eliminan en vivo.
 
-1. **Diseñar / especificar** el módulo en `law/<modulo>/` (con permiso del usuario).
-2. **Desarrollar y probar manualmente por separado** en una PoC aislada en `lab/<modulo>/<slug>/`, registrando evidencia reproducible en `evidencia/`.
-3. **Integrar al proyecto principal** tras aprobación del usuario y **volver a probar** el sistema en conjunto.
-4. **Sincronizar `atlas/`** para que el mapa del repositorio siempre refleje la realidad.
+---
 
-## Stack y entorno de desarrollo (Nix)
+## Por qué usar Cambalache
 
-- **Rust:** seguridad, primitivas criptográficas y backend.
-- **TypeScript:** interfaz de usuario.
-- **Nix flakes:** configuración reproducible del entorno.
+| Ventaja | Qué significa para ti |
+|---|---|
+| **Cero custodia** | Ni el equipo, ni el servidor ni el **Verificador** pueden tocar o congelar tu dinero. El contrato **HTLC** no tiene dueño ni botón de pausa. |
+| **Todo o nada** | O ambas partes reciben lo pactado o ninguna recibe nada. Nadie puede quedarse con el dinero y el bien a la vez. |
+| **Siempre hay salida** | Todo bloqueo tiene un plazo límite. Si algo falla o el servidor se apaga, recuperas el 100 % directamente contra la cadena pública con `/recuperar`. |
+| **Privado hacia afuera, claro hacia adentro** | Hacia el exterior, la cadena pública solo ve bloqueos genéricos: nunca se expone qué compraste, cuál era la condición ni quién fue tu **Verificador**. Adentro, ambas partes ven el avance en tiempo real. |
+| **Sin rastro al terminar** | Cada trato usa una infraestructura temporal (**AHB**) que se autodestruye (`delete(self)`) en cuanto finaliza o se cancela. |
+| **Lenguaje humano, sin jerga** | La interfaz habla en español cotidiano y oculta la complejidad criptográfica; si usas una tarjeta física como **Tangem Wallet**, te guía paso a paso en cada toque NFC. |
+| **Autoalojable y sin contraseñas** | Pensado para correr en tu propio servidor con acceso directo por wallet, sin cuentas centralizadas ni contraseñas que custodiar. |
+
+---
+
+## Cómo probarlo y usarlo hoy
+
+> **Estado actual:** **Cambalache** es una **PoC/MVP** en desarrollo modular. Cada componente se construye y valida primero de forma aislada en [`lab/`](./lab/index.md) antes de integrarse al servidor completo. Hoy ya puedes probar la aplicación web interactiva, el contrato **HTLC**, el motor **MPC de SHA-256** y el conector de **Tangem Wallet**.
+
+### Opción rápida: recorre la aplicación web en modo demostración
+
+La forma más rápida de ver Cambalache en acción (sin levantar blockchain ni servidor) es iniciar la **PoC** de la interfaz web en [`lab/ui/web-app/`](./lab/ui/web-app/README.md). Incluye perfiles locales de prueba (*Ana*, *Beto* y *Carlos*), el flujo completo de creación y verificación binaria, el panel en vivo de `delete(self)` y la vista `/recuperar` sin servidor.
+
+Requisitos: Node.js 22+ y `pnpm` (o `npm`), o bien el entorno reproducible con Nix (`nix develop .#ui`).
+
+```bash
+cd lab/ui/web-app
+pnpm install
+pnpm dev
+```
+
+*(Con `npm`: `npm install --no-package-lock && npm run dev`.)*
+
+Al abrir la dirección local que muestra Vite podrás:
+
+1. Entrar con un perfil de prueba (*Ana*, *Beto* o *Carlos*) o probar el acceso con wallet de navegador / **Tangem Wallet**.
+2. Crear un nuevo trato en `/tratos/nuevo` (bien, servicio o intercambio directo de activos).
+3. Seguir el progreso del trato, firmar como **Verificador** y observar cómo se destruyen en vivo los 3 nodos temporales al cerrarse el acuerdo.
+4. Descargar el archivo de respaldo del trato y probar `/recuperar` sin depender del servidor.
+
+### Explora los módulos del proyecto
+
+| Módulo | Qué aporta | Estado actual | Dónde verlo |
+|---|---|---|---|
+| **Interfaz web (`ui`)** | Flujos en lenguaje humano, panel `delete(self)` y `/recuperar` sin servidor | `verificado` en `lab/` | [lab/ui/web-app/](./lab/ui/web-app/README.md) |
+| **Contratos (`contracts`)** | Contrato **HTLC** inmutable en EVM (ETH y ERC-20) y lector en Rust | `verificado` en `lab/` | [lab/contracts/htlc-evm/](./lab/contracts/htlc-evm/README.md) |
+| **Criptografía (`mpc`)** | Motor **XSS** y **MPC de SHA-256** en Rust con borrado seguro en memoria | `verificado` en `lab/` | [lab/mpc/sha256-xss-mpc/](./lab/mpc/sha256-xss-mpc/README.md) |
+| **Wallet (`wallet`)** | Conector **Tangem Wallet** (WalletConnect v2 + NFC) y wallets de navegador | `activo` en `lab/` (pruebas locales en verde; pendiente prueba con tarjeta física) | [lab/wallet/tangem-connector/](./lab/wallet/tangem-connector/README.md) |
+| **Clúster efímero (`ahb`)** | Nodos temporales por trato, veredicto del **Verificador** y `delete(self)` | `verificado` en `lab/` | [lab/ahb/ephemeral-cluster/](./lab/ahb/ephemeral-cluster/README.md) |
+| **Servidor (`server`)** | Servidor autoalojado en Rust, acceso por wallet y despliegue propio | `verificado` en `lab/` | [lab/server/selfhost-api/](./lab/server/selfhost-api/README.md) |
+
+### Entorno reproducible con Nix (opcional)
+
+Si usas Nix con flakes habilitados, puedes entrar a un entorno listo con todas las herramientas sin instalar dependencias globales:
 
 ```bash
 # Entorno ligero por defecto (Rust + Node.js 22 + pnpm)
 nix develop
 
 # Entornos especializados por área
-nix develop .#rust
 nix develop .#ui
+nix develop .#rust
 nix develop .#contracts
-
-# Verificar invariantes del repositorio
-./scripts/check-repo.sh
-# o con Nix:
-nix flake check
 ```
+
+---
+
+## Transparencia técnica
+
+Preferimos explicar con claridad lo que hace el sistema y dónde están sus límites reales:
+
+- **Resistencia cuántica acotada:** la capa de **MPC de SHA-256** es resistente a ataques cuánticos, mientras que las firmas nativas de Ethereum/EVM (incluidas las de **Tangem Wallet**) y Solana no lo son.
+- **Mundo físico:** la blockchain protege los fondos y los plazos, pero no inspecciona objetos ni servicios físicos; la comprobación de la entrega depende del **Verificador** elegido por ambas partes.
+- **Base de investigación:** Cambalache está inspirado en *AHB: Post-Quantum Ad Hoc Blockchain for Private Barter (Extended Abstract)* (Avni, Buchner, Dolev y Yung, ApPLIED '25).
+
+---
+
+## Documentación y arquitectura
+
+Los principios normativos, especificaciones técnicas y el estado interno del repositorio se mantienen en `law/` y `atlas/`:
+
+- **Principios y especificaciones (`law/`):** [Principios de Cambalache](./law/cambalache/principles.md) · [Índice de especificaciones](./law/index.md) · [Glosario oficial](./law/cambalache/dictionary.md) · [Arquitectura v1 (ADR-0002)](./law/cambalache/decisions/0002-especificacion-v1.md)
+- **Estado vivo del repositorio (`atlas/`):** [Mapa de módulos](./atlas/index.md) · [Estado general](./atlas/cambalache/index.md)
+- **Laboratorio de pruebas (`lab/`):** [Registro de PoCs](./lab/index.md) · [Flujo modular](./law/cambalache/lab.md)
+- **Guía de trabajo y verificación:** [AGENTS.md](./AGENTS.md) · valida los invariantes del repositorio con `./scripts/check-repo.sh` o `nix flake check`

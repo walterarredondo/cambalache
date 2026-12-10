@@ -1,0 +1,21 @@
+# Plantilla de Caddy TLS automático para despliegue propio de Cambalache (`SRV-DEPLOY-001`).
+# Copia este archivo a `Caddyfile` y configura `CADDY_DOMAIN` con tu dominio real.
+
+{$CADDY_DOMAIN:localhost} {
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    # Flujo SSE en tiempo real sin buffering intermedio
+    @sse path /api/v1/deals/*/events
+    reverse_proxy @sse cambalache-server:8080 {
+        flush_interval -1
+    }
+
+    reverse_proxy cambalache-server:8080
+}

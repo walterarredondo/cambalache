@@ -1,0 +1,153 @@
+# Topología reproducible de despliegue propio de Cambalache (`SRV-DEPLOY-001`).
+#
+# Modo prueba local todo-en-uno (Anvil + despliegue HTLC + servidor):
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example --profile local up --build
+#
+# Modo servidor propio con TLS automático (Caddy + red EVM real / L2 Tangem):
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env --profile tls up -d --build
+
+services:
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:0.3
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /run
+      - /tmp
+    environment:
+      CONTAINERS: "1"
+      NETWORKS: "1"
+      POST: "1"
+      ALLOW_START: "1"
+      ALLOW_STOP: "1"
+      ALLOW_RESTARTS: "0"
+      AUTH: "0"
+      BUILD: "0"
+      COMMIT: "0"
+      CONFIGS: "0"
+      DISTRIBUTION: "0"
+      EXEC: "0"
+      GRPC: "0"
+      IMAGES: "0"
+      INFO: "1"
+      PING: "1"
+      SECRETS: "0"
+      SERVICES: "0"
+      SESSION: "0"
+      SWARM: "0"
+      SYSTEM: "0"
+      TASKS: "0"
+      VERSION: "1"
+      VOLUMES: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - cambalache-net
+
+  cambalache-server:
+    build:
+      context: ../../..
+      dockerfile: server/selfhost-api/deploy/Dockerfile.server
+    image: cambalache-server:lab
+    restart: unless-stopped
+    depends_on:
+      - docker-socket-proxy
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      APP_NAME: "${APP_NAME:-Mi Cambalache}"
+      APP_ORIGIN: "${APP_ORIGIN:-http://localhost:8080}"
+      SIWE_DOMAIN: "${SIWE_DOMAIN:-localhost}"
+      BIND_ADDR: "0.0.0.0:8080"
+      DATABASE_URL: "${DATABASE_URL:-sqlite:///data/cambalache.db?mode=rwc}"
+      RETENTION_MODE: "${RETENTION_MODE:-ephemeral}"
+      SESSION_TTL_SECS: "${SESSION_TTL_SECS:-86400}"
+      ALLOWED_WALLETS: "${ALLOWED_WALLETS:-}"
+      EVM_CHAIN_ID: "${EVM_CHAIN_ID:-31337}"
+      EVM_CHAIN_NAME: "${EVM_CHAIN_NAME:-Anvil Local}"
+      EVM_RPC_URL: "${EVM_RPC_URL:-http://anvil:8545}"
+      EVM_RPC_PUBLIC_URL: "${EVM_RPC_PUBLIC_URL:-http://localhost:8545}"
+      HTLC_CONTRACT_ADDRESS: "${HTLC_CONTRACT_ADDRESS:-0x5FbDB2315678afecb367f032d93F642f64180aa3}"
+      SUPPORTED_TOKENS_JSON: "${SUPPORTED_TOKENS_JSON:-[]}"
+      WALLETCONNECT_PROJECT_ID: "${WALLETCONNECT_PROJECT_ID:-}"
+      AHB_DRIVER: "${AHB_DRIVER:-docker}"
+      AHB_NODE_IMAGE: "${AHB_NODE_IMAGE:-cambalache-ahb-node:lab}"
+      DOCKER_HOST: "${DOCKER_HOST:-http://docker-socket-proxy:2375}"
+      AHB_DOCKER_EXTRA_NETWORK: "${AHB_DOCKER_EXTRA_NETWORK:-cambalache-net}"
+      AHB_DOCKER_RPC_URL: "${AHB_DOCKER_RPC_URL:-http://anvil:8545}"
+      AHB_DOCKER_CALLBACK_URL: "${AHB_DOCKER_CALLBACK_URL:-http://cambalache-server:8080/api/v1/internal/ahb-events}"
+      AHB_CALLBACK_BASE_URL: "${AHB_CALLBACK_BASE_URL:-http://cambalache-server:8080}"
+      MIN_TIMELOCK_SECS: "${MIN_TIMELOCK_SECS:-180}"
+      SAFETY_MARGIN_SECS: "${SAFETY_MARGIN_SECS:-60}"
+      GUARANTEE_EXTRA_SECS: "${GUARANTEE_EXTRA_SECS:-120}"
+      CAMBALACHE_DEV_WALLETS: "${CAMBALACHE_DEV_WALLETS:-false}"
+      STATIC_UI_DIR: "${STATIC_UI_DIR:-/app/ui}"
+    volumes:
+      - cambalache-data:/data
+    networks:
+      - cambalache-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/v1/health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  anvil:
+    profiles: ["local"]
+    image: ghcr.io/foundry-rs/foundry:latest
+    entrypoint: ["anvil"]
+    command: ["--chain-id", "31337", "--host", "0.0.0.0", "--port", "8545", "--block-time", "1"]
+    ports:
+      - "8545:8545"
+    networks:
+      - cambalache-net
+
+  htlc-deployer:
+    profiles: ["local"]
+    image: ghcr.io/foundry-rs/foundry:latest
+    depends_on:
+      - anvil
+    working_dir: /contracts
+    volumes:
+      - ../../../contracts/htlc-evm/src/evm:/contracts:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        sleep 2 &&
+        forge script script/Deploy.s.sol:DeployScript
+        --rpc-url http://anvil:8545
+        --broadcast
+        --unlocked
+        --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+    networks:
+      - cambalache-net
+    restart: "no"
+
+  caddy:
+    profiles: ["tls"]
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      - cambalache-server
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      CADDY_DOMAIN: "${SIWE_DOMAIN:-localhost}"
+    volumes:
+      - ./Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - cambalache-net
+
+networks:
+  cambalache-net:
+    name: cambalache-net
+    driver: bridge
+
+volumes:
+  cambalache-data:
+  caddy-data:
+  caddy-config:
