@@ -71,8 +71,6 @@ services:
   docker-socket-proxy:
     image: tecnativa/docker-socket-proxy:0.3
     restart: unless-stopped
-    read_only: true
-    tmpfs: [/run, /tmp]
     environment:
       CONTAINERS: "1"
       NETWORKS: "1"
@@ -141,8 +139,13 @@ services:
         rm -rf /tmp/c && mkdir -p /tmp/c
         cp -r /contracts-src/contracts /contracts-src/script /contracts-src/foundry.toml /tmp/c/
         cd /tmp/c
-        forge script script/Deploy.s.sol:DeployScript --rpc-url $$RPC --broadcast \
-          --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+        # La primera vez forge descarga el compilador: reintenta ante fallos de red.
+        for i in 1 2 3 4 5; do
+          forge script script/Deploy.s.sol:DeployScript --rpc-url $$RPC --broadcast \
+            --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 && exit 0
+          echo "Reintentando ($$i/5)…"; sleep 5
+        done
+        exit 1
     networks: [cambalache-net]
 
   # ── Perfil tls: HTTPS automático ──
